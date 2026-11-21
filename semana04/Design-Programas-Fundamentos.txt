@@ -1,0 +1,227 @@
+S04 - Design dos Programas de Fundamentos
+
+
+==================================================
+PROGRAMA 1: VideosYouTube (Abstração)
+==================================================
+
+O que o programa faz?
+--------------------
+Guarda informações de vídeos do YouTube e os comentários de cada vídeo.
+Cria alguns vídeos com comentários e mostra título, autor, duração,
+quantidade de comentários e a lista de comentários.
+
+
+Classes e responsabilidades
+---------------------------
+1) Video
+   - Guarda título, autor e duração (em segundos)
+   - Guarda a lista de comentários
+   - Conta quantos comentários o vídeo tem
+   - Exibe as informações do vídeo e dos comentários
+
+2) Comentario
+   - Guarda o nome da pessoa e o texto do comentário
+   - Exibe o comentário
+
+
+Atributos
+---------
+Video
+- _titulo : string
+- _autor : string
+- _duracaoSegundos : int
+- _comentarios : List<Comentario>
+
+Comentario
+- _nome : string
+- _texto : string
+
+
+Métodos
+-------
+Video
+- AdicionarComentario(comentario : Comentario) : void
+- ObterNumeroDeComentarios() : int
+- Exibir() : void
+
+Comentario
+- Exibir() : void
+
+
+Diagrama de classes
+-------------------
+
+-------------------------
+|         Video         |
+-------------------------
+| - _titulo : string    |
+| - _autor : string     |
+| - _duracaoSegundos:int|
+| - _comentarios : List |
+-------------------------
+| + AdicionarComentario()|
+| + ObterNumeroDeComentarios()|
+| + Exibir()            |
+-------------------------
+            |
+            | tem vários
+            v
+-------------------------
+|      Comentario       |
+-------------------------
+| - _nome : string      |
+| - _texto : string     |
+-------------------------
+| + Exibir()            |
+-------------------------
+
+
+Como o programa roda
+--------------------
+1. Program cria 3 ou 4 objetos Video
+2. Para cada video, cria 3 ou 4 Comentario e adiciona na lista
+3. Coloca os videos em uma List<Video>
+4. Percorre a lista e chama Exibir() em cada video
+5. Cada Video mostra seus dados e chama Exibir() em cada Comentario
+
+
+==================================================
+PROGRAMA 2: PedidosOnline (Encapsulamento)
+==================================================
+
+O que o programa faz?
+--------------------
+Simula pedidos online. Cada pedido tem produtos e um cliente.
+Calcula o preço total (com frete) e gera etiqueta de embalagem
+e etiqueta de envio.
+
+
+Classes e responsabilidades
+---------------------------
+1) Pedido
+   - Guarda a lista de produtos e o cliente
+   - Calcula o preço total (produtos + frete)
+   - Monta a etiqueta de embalagem
+   - Monta a etiqueta de envio
+
+2) Produto
+   - Guarda nome, id, preço e quantidade
+   - Calcula o custo total do produto (preço * quantidade)
+
+3) Cliente
+   - Guarda nome e endereço
+   - Informa se mora nos EUA
+
+4) Endereco
+   - Guarda rua, cidade, estado/província e país
+   - Informa se o endereço é nos EUA
+   - Monta o endereço em texto
+
+
+Atributos
+---------
+Pedido
+- _produtos : List<Produto>
+- _cliente : Cliente
+
+Produto
+- _nome : string
+- _idProduto : string
+- _preco : double
+- _quantidade : int
+
+Cliente
+- _nome : string
+- _endereco : Endereco
+
+Endereco
+- _rua : string
+- _cidade : string
+- _estado : string
+- _pais : string
+
+
+Métodos
+-------
+Pedido
+- AdicionarProduto(produto : Produto) : void
+- CalcularPrecoTotal() : double
+- ObterEtiquetaEmbalagem() : string
+- ObterEtiquetaEnvio() : string
+
+Produto
+- ObterNome() : string
+- ObterIdProduto() : string
+- CalcularCustoTotal() : double
+
+Cliente
+- ObterNome() : string
+- MoraNosEUA() : bool
+- ObterEndereco() : Endereco
+
+Endereco
+- MoraNosEUA() : bool
+- ObterEnderecoCompleto() : string
+
+
+Diagrama de classes
+-------------------
+
+-----------------------------
+|          Pedido           |
+-----------------------------
+| - _produtos : List        |
+| - _cliente : Cliente      |
+-----------------------------
+| + AdicionarProduto()      |
+| + CalcularPrecoTotal()    |
+| + ObterEtiquetaEmbalagem()|
+| + ObterEtiquetaEnvio()    |
+-----------------------------
+       |                |
+       | tem            | tem 1
+       v                v
+-----------------   -----------------
+|    Produto    |   |    Cliente    |
+-----------------   -----------------
+| - _nome       |   | - _nome       |
+| - _idProduto  |   | - _endereco   |
+| - _preco      |   -----------------
+| - _quantidade |   | + ObterNome() |
+-----------------   | + MoraNosEUA()|
+| + ObterNome() |   | + ObterEndereco()|
+| + ObterIdProduto()| -----------------
+| + CalcularCustoTotal()|      |
+-----------------              | tem 1
+                               v
+                        -----------------
+                        |    Endereco   |
+                        -----------------
+                        | - _rua        |
+                        | - _cidade     |
+                        | - _estado     |
+                        | - _pais       |
+                        -----------------
+                        | + MoraNosEUA()|
+                        | + ObterEnderecoCompleto()|
+                        -----------------
+
+
+Como o programa roda
+--------------------
+1. Program cria Endereco e Cliente (um nos EUA e outro fora, por exemplo)
+2. Cria Produtos e monta pelo menos 2 Pedidos
+3. Para cada Pedido:
+   - mostra etiqueta de embalagem
+   - mostra etiqueta de envio
+   - mostra preço total
+4. Frete: $5 se cliente mora nos EUA, $35 se não mora
+5. Preço total = soma dos produtos + frete
+
+
+Observação
+----------
+No programa de PedidosOnline todos os atributos são privados
+(encapsulamento). No VideosYouTube o foco é abstração, então
+as classes separam bem as responsabilidades.
