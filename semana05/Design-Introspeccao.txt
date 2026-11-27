@@ -1,0 +1,162 @@
+S05 - Design do Programa de Introspecção
+
+
+O que o programa faz?
+---------------------
+Mostra um menu com 3 atividades de introspecção:
+1) Respiração
+2) Reflexão
+3) Listagem
+4) Sair
+
+O usuário escolhe a atividade, informa a duração em segundos
+e faz o exercício. No fim, o programa mostra uma mensagem final.
+
+
+Entradas do usuário
+-------------------
+- Opção do menu
+- Duração da atividade (em segundos)
+- Na listagem: itens digitados pelo usuário
+
+
+Saída
+-----
+- Mensagem inicial (nome, descrição, duração)
+- Mensagens da atividade (inspire/expire, perguntas, prompts)
+- Spinner ou contagem regressiva nas pausas
+- Mensagem final
+
+
+Como termina
+------------
+Quando o usuário escolhe a opção de sair no menu.
+
+
+Classes e responsabilidades
+---------------------------
+1) Atividade (classe base)
+   - Guarda nome, descrição e duração
+   - Mostra mensagem inicial e final
+   - Mostra spinner e contagem regressiva
+
+2) AtividadeDeRespiracao
+   - Alterna "Inspire..." e "Expire..." com contagem
+
+3) AtividadeDeReflexao
+   - Mostra uma reflexão aleatória
+   - Mostra perguntas aleatórias com spinner
+
+4) AtividadeDeListagem
+   - Mostra uma pergunta aleatória
+   - Recebe uma lista de respostas do usuário
+   - Conta quantos itens foram listados
+
+
+Atributos
+---------
+Atividade
+- _nome : string
+- _descricao : string
+- _duracao : int
+
+AtividadeDeRespiracao
+- (nenhum extra)
+
+AtividadeDeListagem
+- _contador : int
+- _perguntas : List<string>
+
+AtividadeDeReflexao
+- _reflexoes : List<string>
+- _perguntas : List<string>
+
+
+Métodos
+-------
+Atividade
+- ExibirMensagemInicial() : void
+- ExibirMensagemFinal() : void
+- ExibirProgresso(segundos : int) : void
+- ExibirContagemRegressiva(segundos : int) : void
+
+AtividadeDeRespiracao
+- Executar() : void
+
+AtividadeDeListagem
+- Executar() : void
+- ObterPerguntaAleatoria() : string
+- ObterListaDoUsuario() : List<string>
+
+AtividadeDeReflexao
+- Executar() : void
+- ObterReflexoesAleatorias() : string
+- ObterPerguntasAleatorias() : string
+- ExibirReflexoes() : void
+- ExibirPerguntas() : void
+
+
+Diagrama de classes
+-------------------
+
+---------------------------------
+|          Atividade            |
+---------------------------------
+| - _nome : string              |
+| - _descricao : string         |
+| - _duracao : int              |
+---------------------------------
+| + ExibirMensagemInicial()     |
+| + ExibirMensagemFinal()       |
+| + ExibirProgresso()           |
+| + ExibirContagemRegressiva()  |
+---------------------------------
+              ^
+              |
+   +----------+----------+----------+
+   |                     |          |
+   |                     |          |
+-----------------  -----------------  -----------------
+| Respiracao    |  | Reflexao      |  | Listagem      |
+-----------------  -----------------  -----------------
+| (sem attrs)   |  | - _reflexoes  |  | - _contador   |
+|               |  | - _perguntas  |  | - _perguntas  |
+-----------------  -----------------  -----------------
+| + Executar()  |  | + Executar()  |  | + Executar()  |
+-----------------  | + ObterReflexoesAleatorias() |
+                   | + ObterPerguntasAleatorias() |
+                   | + ExibirReflexoes() |
+                   | + ExibirPerguntas() |
+                   -----------------
+                                      | + ObterPerguntaAleatoria() |
+                                      | + ObterListaDoUsuario() |
+                                      -----------------
+
+
+Como o programa roda
+--------------------
+1. Program mostra o menu
+2. Usuário escolhe 1, 2, 3 ou 4 (sair)
+3. Se escolher uma atividade:
+   - Cria o objeto da atividade
+   - Chama Executar()
+   - Executar() usa os métodos da classe base (mensagem inicial/final, spinner, contagem)
+4. Volta ao menu até o usuário sair
+
+
+Avaliação do design (perguntas do mentor)
+-----------------------------------------
+1) Benefício da classe base Atividade:
+   Evita repetir código comum (mensagem inicial/final, spinner, contagem).
+
+2) Por que Executar() não fica só na base:
+   Cada atividade funciona de um jeito diferente.
+
+3) Classe derivada pode chamar método da base?
+   Sim. Ex.: ExibirPerguntas() pode chamar ExibirProgresso().
+
+4) Por que _perguntas não fica na base:
+   Respiração não usa perguntas. Cada classe guarda só o que precisa.
+
+5) Benefício de construtor com parâmetros:
+   Obriga a definir os valores certos na criação do objeto.
