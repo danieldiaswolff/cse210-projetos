@@ -1,0 +1,195 @@
+S06 - Design do Programa de Metas Eternas
+
+
+O que o programa faz?
+---------------------
+Acompanha metas do usuário com pontos (gamificação).
+Tipos de meta:
+1) Simples - conclui uma vez e ganha pontos
+2) Eterna - nunca conclui; ganha pontos cada vez
+3) Lista de tarefas - precisa ser feita N vezes; no fim ganha bônus
+
+Também permite criar metas, registrar eventos, listar, salvar e carregar.
+
+
+Entradas do usuário
+-------------------
+- Opção do menu
+- Dados da nova meta (nome, descrição, pontos, etc.)
+- Qual meta foi cumprida
+- Nome do arquivo para salvar/carregar
+
+
+Saída
+-----
+- Pontuação do jogador
+- Lista de metas com [ ] ou [X]
+- Para lista de tarefas: Concluída X/Y vezes
+- Mensagens ao registrar eventos e ganhar pontos
+
+
+Como termina
+------------
+Quando o usuário escolhe sair no menu.
+
+
+Classes e responsabilidades
+---------------------------
+1) Meta (classe base abstrata)
+   - Guarda nome, descrição e pontos
+   - Define métodos comuns / abstratos
+
+2) MetaSimples
+   - Pode ser marcada como concluída uma vez
+
+3) MetaEterna
+   - Nunca é concluída; sempre pode registrar
+
+4) MetaDeListaDeTarefas
+   - Conta quantas vezes foi feita até um total
+   - Dá bônus ao completar
+
+5) GerenciadorDeMetas
+   - Menu, lista de metas, pontuação, salvar e carregar
+
+
+Atributos
+---------
+Meta
+- _nome : string
+- _descricao : string
+- _pontos : int
+
+MetaSimples
+- _estaConcluida : bool
+
+MetaEterna
+- (nenhum extra)
+
+MetaDeListaDeTarefas
+- _concluidas : int
+- _total : int
+- _bonus : int
+
+GerenciadorDeMetas
+- _metas : List<Meta>
+- _pontos : int
+
+
+Métodos
+-------
+Meta
+- RegistrarEvento() : int (abstrato)
+- EstaConcluida() : bool (abstrato)
+- ObterDetalhesEmTexto() : string
+- ObterRepresentacaoEmTexto() : string (abstrato)
+
+MetaSimples
+- RegistrarEvento() : int (override)
+- EstaConcluida() : bool (override)
+- ObterRepresentacaoEmTexto() : string (override)
+
+MetaEterna
+- RegistrarEvento() : int (override)
+- EstaConcluida() : bool (override)
+- ObterRepresentacaoEmTexto() : string (override)
+
+MetaDeListaDeTarefas
+- RegistrarEvento() : int (override)
+- EstaConcluida() : bool (override)
+- ObterDetalhesEmTexto() : string (override)
+- ObterRepresentacaoEmTexto() : string (override)
+
+GerenciadorDeMetas
+- Iniciar() : void
+- ExibirInfoJogador() : void
+- ListarNomesDasMetas() : void
+- ListarDetalhesDasMetas() : void
+- CriarMeta() : void
+- RegistrarEvento() : void
+- SalvarMetas() : void
+- CarregarMetas() : void
+
+
+Construtores
+------------
+- Meta(nome, descricao, pontos)
+- MetaSimples(nome, descricao, pontos) -> _estaConcluida = false
+- MetaEterna(nome, descricao, pontos)
+- MetaDeListaDeTarefas(nome, descricao, pontos, total, bonus) -> _concluidas = 0
+- GerenciadorDeMetas() -> lista vazia e _pontos = 0
+
+
+Diagrama de classes
+-------------------
+
+---------------------------------
+|        Meta (abstract)        |
+---------------------------------
+| - _nome : string              |
+| - _descricao : string         |
+| - _pontos : int               |
+---------------------------------
+| + RegistrarEvento() : int     |
+| + EstaConcluida() : bool      |
+| + ObterDetalhesEmTexto()      |
+| + ObterRepresentacaoEmTexto() |
+---------------------------------
+              ^
+              |
+   +----------+----------+----------+
+   |                     |          |
+-----------------  -----------------  -----------------------
+| MetaSimples   |  | MetaEterna    |  | MetaDeListaDeTarefas |
+-----------------  -----------------  -----------------------
+| - _estaConcluida| | (sem attrs)  |  | - _concluidas        |
+-----------------  -----------------  | - _total             |
+| + RegistrarEvento()| + RegistrarEvento()| | - _bonus            |
+| + EstaConcluida()| + EstaConcluida()| -----------------------
+| + ObterRepresentacaoEmTexto()| ... | + RegistrarEvento()   |
+-----------------  -----------------  | + EstaConcluida()     |
+                                      | + ObterDetalhesEmTexto()|
+                                      | + ObterRepresentacaoEmTexto()|
+                                      -----------------------
+
+---------------------------------
+|      GerenciadorDeMetas       |
+---------------------------------
+| - _metas : List<Meta>         |
+| - _pontos : int               |
+---------------------------------
+| + Iniciar()                   |
+| + ExibirInfoJogador()         |
+| + ListarNomesDasMetas()       |
+| + ListarDetalhesDasMetas()    |
+| + CriarMeta()                 |
+| + RegistrarEvento()           |
+| + SalvarMetas()               |
+| + CarregarMetas()             |
+---------------------------------
+
+
+Como o programa roda
+--------------------
+1. Program cria GerenciadorDeMetas e chama Iniciar()
+2. Menu: criar, listar, registrar, salvar, carregar, sair
+3. Ao registrar, chama RegistrarEvento() da meta (polimorfismo)
+4. Soma os pontos retornados na pontuação do jogador
+
+
+Avaliação do design (perguntas do mentor)
+-----------------------------------------
+1) Benefício do GerenciadorDeMetas:
+   Organiza o menu e a lógica em um lugar, em vez de deixar tudo estático no Program.cs.
+
+2) Benefício de RegistrarEvento abstrato:
+   Obriga cada tipo de meta a definir como registra o evento, sem implementação vazia/errada na base.
+
+3) Por que só MetaDeListaDeTarefas sobrescreve ObterDetalhesEmTexto:
+   Só ela precisa mostrar o progresso X/Y. As outras usam a versão padrão da base.
+
+4) Por que MetaEterna existe sem atributos extras:
+   O comportamento é diferente (nunca conclui), então precisa da própria classe mesmo sem variáveis novas.
+
+5) Por que MetaSimples não pede _estaConcluida no construtor:
+   Sempre começa como false; não faz sentido o usuário passar isso na criação.
